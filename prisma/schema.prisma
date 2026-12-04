@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model emp_master {
+  entity_code        String
+  emp_code           String
+  emp_name           String
+  cardno             String?
+  cost_code          String?
+  cost_name          String?
+  dept_code          String?
+  dept_name          String?
+  grade_code         String?
+  emp_catg           String?
+  default_shift_code String?
+  off_day            String?
+  join_date          DateTime? @db.Date
+  desig_code         String?
+  desig_name         String?
+  mobile             String?
+  category           String?
+  synced_at          DateTime  @default(now()) @db.Timestamptz(6)
+  // Entered by admins in the app; the Oracle sync never writes these two.
+  emails             String[]  @default([])
+  contacts           String[]  @default([])
+  // Set when an admin edits the row; the sync then stops overwriting it (see db/emp_master.sql).
+  edited_at          DateTime? @db.Timestamptz(6)
+
+  @@id([entity_code, emp_code])
+}
+
+// App logins. Accounts are created by an admin (scripts/create-user.mjs); Google sign-in never creates one.
+model User {
+  id           String   @id @default(uuid())
+  name         String?
+  email        String   @unique
+  passwordHash String?
+  // "admin" sees every column and can edit; "user" reads the core seven.
+  role         String   @default("user")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+}

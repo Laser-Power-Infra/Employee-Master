@@ -1,0 +1,28 @@
+services:
+  employee-master-dashboard:
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
+    image: ghcr.io/laser-power-infra/employee-master-dashboard:${APP_VERSION:-latest}
+
+    container_name: employee-master-dashboard
+    ports:
+      - "3140:3140"
+
+    # Needs DATABASE_URL and AUTH_SECRET (plus AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET for Google sign-in)
+    env_file:
+      - .env.production
+
+    environment:
+      NODE_ENV: production
+      PORT: 3140
+      HOSTNAME: 0.0.0.0
+
+    restart: unless-stopped
+
+    networks:
+      - infra
+
+networks:
+  infra:
+    external: true
