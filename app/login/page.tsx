@@ -6,7 +6,7 @@ async function login(formData: FormData) {
   "use server";
   try {
     await signIn("credentials", {
-      email: formData.get("email"),
+      username: formData.get("username"),
       password: formData.get("password"),
       redirectTo: "/",
     });
@@ -34,13 +34,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <p role="alert" className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
             {error === "AccessDenied"
               ? "This Google account has no access. Ask an admin to add you."
-              : "Wrong email or password."}
+              : "Wrong username or password."}
           </p>
         )}
         <form action={login} className="space-y-3">
           <label className="block text-sm font-medium">
-            Email
-            <input name="email" type="email" required autoComplete="username" className={field} />
+            Username
+            <input name="username" required autoComplete="username" autoCapitalize="none" className={field} />
           </label>
           <label className="block text-sm font-medium">
             Password

@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma";
 const findByEmail = (email: string) =>
   prisma.user.findFirst({
     where: { email: { equals: email, mode: "insensitive" } },
-    select: { id: true, name: true, email: true, role: true, active: true },
+    select: { id: true, username: true, email: true, role: true, active: true },
   });
 
 export const googleEnabled = !!process.env.AUTH_GOOGLE_ID;
@@ -16,14 +16,15 @@ export const googleEnabled = !!process.env.AUTH_GOOGLE_ID;
 export const { auth, handlers, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
-      credentials: { email: { type: "email" }, password: { type: "password" } },
+      credentials: { username: { type: "text" }, password: { type: "password" } },
       async authorize(credentials) {
-        const { email, password } = credentials as { email?: string; password?: string };
-        if (!email || !password) return null;
-        const user = await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } });
+        const { username, password } = credentials as { username?: string; password?: string };
+        if (!username || !password) return null;
+        const user = await prisma.user.findUnique({ where: { username: username.trim().toLowerCase() } });
         if (!user?.passwordHash || !user.active) return null;
         if (!(await bcrypt.compare(password, user.passwordHash))) return null;
-        return { id: user.id, name: user.name, email: user.email, role: user.role };
+        // The session's name is the username: it is what the header shows.
+        return { id: user.id, name: user.username, email: user.email, role: user.role };
       },
     }),
     // Needs AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET; without them the login page hides the button.
@@ -42,6 +43,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         if (!dbUser) return null;
         token.id = dbUser.id;
         token.role = dbUser.role;
+        token.name = dbUser.username;
         return token;
       }
       if (user) {

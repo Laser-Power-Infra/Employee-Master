@@ -30,13 +30,15 @@ pnpm dev                  # http://localhost:3140
 
 ## Users
 
-Accounts are created by hand; Google sign-in only works for an email that already has an account.
+Logins live in the `users` table: a username, a bcrypt hash of the password (never the password itself), and a
+role. Accounts are created by hand:
 
 ```bash
-USER_PASSWORD='...' node --env-file=.env scripts/create-user.mjs someone@example.com admin "Full Name"
+USER_PASSWORD='...' node --env-file=.env scripts/create-user.mjs someone admin
 ```
 
-The role is `admin` or `user`. Leave `USER_PASSWORD` unset for a Google-only account.
+The role is `admin` or `user`. An optional third argument is an email, which lets that account also use Google
+sign-in; Google never creates an account by itself.
 
 ## Syncing employee data
 

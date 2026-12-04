@@ -106,7 +106,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </div>
         <form action={logout} className="flex items-center gap-3 text-sm text-zinc-600">
           <span>
-            {user.email} ({user.role})
+            {user.name} ({user.role})
           </span>
           <button className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 font-medium hover:bg-zinc-50">
             Sign out
