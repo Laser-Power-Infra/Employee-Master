@@ -16,11 +16,11 @@ export const googleEnabled = !!process.env.AUTH_GOOGLE_ID;
 export const { auth, handlers, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
-      credentials: { username: { type: "text" }, password: { type: "password" } },
+      credentials: { email: { type: "email" }, password: { type: "password" } },
       async authorize(credentials) {
-        const { username, password } = credentials as { username?: string; password?: string };
-        if (!username || !password) return null;
-        const user = await prisma.user.findUnique({ where: { username: username.trim().toLowerCase() } });
+        const { email, password } = credentials as { email?: string; password?: string };
+        if (!email || !password) return null;
+        const user = await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } });
         if (!user?.passwordHash || !user.active) return null;
         if (!(await bcrypt.compare(password, user.passwordHash))) return null;
         // The session's name is the username: it is what the header shows.

@@ -30,15 +30,14 @@ pnpm dev                  # http://localhost:3140
 
 ## Users
 
-Logins live in the `users` table: a username, a bcrypt hash of the password (never the password itself), and a
-role. Accounts are created by hand:
+Logins live in the `users` table: a username (shown in the app), the email people sign in with, a bcrypt hash of
+the password (never the password itself), and a role. Accounts are created by hand:
 
 ```bash
-USER_PASSWORD='...' node --env-file=.env scripts/create-user.mjs someone admin
+USER_PASSWORD='...' node --env-file=.env scripts/create-user.mjs someone admin someone@example.com
 ```
 
-The role is `admin` or `user`. An optional third argument is an email, which lets that account also use Google
-sign-in; Google never creates an account by itself.
+The role is `admin` or `user`. Google sign-in works for the same email; Google never creates an account by itself.
 
 ## Syncing employee data
 

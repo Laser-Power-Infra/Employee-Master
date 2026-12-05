@@ -39,9 +39,9 @@ model emp_master {
 model User {
   id           String   @id @default(uuid())
   name         String?
-  // Sign-in name, stored lower case.
+  // Display name, stored lower case.
   username     String   @unique
-  // Only needed for Google sign-in, which matches on it.
+  // What people sign in with (password or Google), stored lower case.
   email        String?  @unique
   // bcrypt hash (salted, one-way). The password itself is never stored.
   passwordHash String?
