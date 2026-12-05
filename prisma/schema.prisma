@@ -8,6 +8,7 @@ datasource db {
 }
 
 model emp_master {
+  id String @id @default(uuid())
   entity_code        String
   emp_code           String
   emp_name           String
@@ -31,8 +32,12 @@ model emp_master {
   contacts           String[]  @default([])
   // Set when an admin edits the row; the sync then stops overwriting it (see db/emp_master.sql).
   edited_at          DateTime? @db.Timestamptz(6)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 
-  @@id([entity_code, emp_code])
+  // @@id([entity_code, emp_code])
+  @@index([emp_code])
+  @@index([emails])
 }
 
 // App logins. Accounts are created by an admin (scripts/create-user.mjs); Google sign-in never creates one.
