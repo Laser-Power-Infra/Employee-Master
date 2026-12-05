@@ -18,6 +18,9 @@ const rows = await res.json();
 // refuse an empty or truncated snapshot rather than load it
 assert(Array.isArray(rows) && rows.length > 1000 && rows.length < 100000, `unexpected row count: ${rows.length}`);
 assert(rows.every(r => r.ENTITY_CODE && r.EMP_CODE && r.EMP_NAME), "row missing entity, code or name");
+// the table has no unique key on (entity, code), so a duplicate here would be inserted twice
+const keys = new Set(rows.map(r => `${String(r.ENTITY_CODE).trim()}|${String(r.EMP_CODE).trim()}`));
+assert(keys.size === rows.length, `${rows.length - keys.size} duplicate entity/code rows in the API response`);
 
 const cell = v => {
   const s = v == null ? "" : String(v).trim();

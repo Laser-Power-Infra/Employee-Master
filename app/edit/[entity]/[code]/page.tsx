@@ -30,9 +30,9 @@ export default async function EditEmployee({ params, searchParams }: PageProps<"
   if (!(await isAdmin())) redirect("/");
   const { entity, code } = await params;
   const { error } = await searchParams;
-  const key = { entity_code_emp_code: { entity_code: entity, emp_code: code } };
-  const emp = await prisma.emp_master.findUnique({ where: key });
+  const emp = await prisma.emp_master.findFirst({ where: { entity_code: entity, emp_code: code } });
   if (!emp) notFound();
+  const { id } = emp;
 
   async function save(formData: FormData) {
     "use server";
@@ -55,7 +55,7 @@ export default async function EditEmployee({ params, searchParams }: PageProps<"
     if (bad) fail(`"${bad}" is not an email: it has no @.`);
 
     await prisma.emp_master.update({
-      where: key,
+      where: { id },
       data: { ...text, emp_name: text.emp_name!, join_date, emails, contacts, edited_at: new Date() },
     });
     redirect(`/?q=${code}`);

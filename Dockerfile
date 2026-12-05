@@ -42,6 +42,12 @@ COPY --from=stage2 --chown=node:node /app/public ./public
 COPY --from=stage2 --chown=node:node /app/.next/standalone ./
 COPY --from=stage2 --chown=node:node /app/.next/static ./.next/static
 
+# The employee sync (scripts/load-emp-master.mjs) runs in this container, started by ofelia
+# (infrastructure/ofelia/config.ini, job "employee-master-sync"); it pipes into psql.
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client && rm -rf /var/lib/apt/lists/*
+COPY --from=stage2 --chown=node:node /app/scripts ./scripts
+COPY --from=stage2 --chown=node:node /app/db ./db
+
 USER node
 
 EXPOSE 3140

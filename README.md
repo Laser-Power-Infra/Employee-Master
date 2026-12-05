@@ -48,6 +48,13 @@ node --env-file=.env scripts/load-emp-master.mjs
 This fetches the full Oracle table and upserts it into `emp_master`. It never deletes: employees who have left
 keep their row with an older `synced_at`. Rows an admin has edited are skipped.
 
+In production it runs at 08:12 and 14:12 IST: ofelia (`infrastructure/ofelia/config.ini`, job `employee-master-sync`)
+runs the same script inside the `employee-master-dashboard` container, whose image includes `psql`. By hand:
+
+```bash
+docker exec employee-master-dashboard node scripts/load-emp-master.mjs
+```
+
 ## Database changes
 
 The schema lives in `prisma/schema.prisma`. Migrations are plain SQL under `prisma/migrations` and are applied with
