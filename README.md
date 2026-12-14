@@ -32,21 +32,8 @@ pnpm dev                  # http://localhost:3140
 ## Users
 
 Logins live in the `users` table: a username (shown in the app), the email people sign in with, a bcrypt hash of
-the password (never the password itself), and a role. Accounts are created by hand:
-
-```bash
-USER_PASSWORD='...' node --env-file=.env scripts/create-user.mjs someone admin someone@example.com
-```
-
-The role is `admin` or `user`. Google sign-in works for the same email; Google never creates an account by itself.
-Leave `USER_PASSWORD` unset to create a Google-only login. Running it again for the same username updates the role,
-email or password.
-
-On the server, run it inside the container (the image ships the script; `DATABASE_URL` is already set there):
-
-```bash
-docker exec -e USER_PASSWORD='...' employee-master-dashboard node scripts/create-user.mjs someone user someone@example.com
-```
+the password (never the password itself), and a role (`admin` or `user`). Google sign-in works for the same email;
+Google never creates an account by itself.
 
 ## Syncing employee data
 
