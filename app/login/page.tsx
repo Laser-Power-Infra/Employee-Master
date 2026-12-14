@@ -1,4 +1,5 @@
 import { AuthError } from "next-auth";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { googleEnabled, signIn } from "@/auth";
 
@@ -8,16 +9,23 @@ async function login(formData: FormData) {
     await signIn("credentials", {
       email: formData.get("email"),
       password: formData.get("password"),
-      redirectTo: "/",
+      // Auth.js would redirect to AUTH_URL (the domain), where a session started on the LAN IP does not exist.
+      redirect: false,
     });
   } catch (e) {
     if (e instanceof AuthError) redirect("/login?error=CredentialsSignin");
-    throw e; // the success redirect is thrown too
+    throw e;
   }
+  redirect("/");
 }
 
 async function google() {
   "use server";
+  // Google only returns to AUTH_URL, and the login cookies belong to the address where it started.
+  // So anyone on another address (the LAN IP) is sent to the domain's login page and signs in there.
+  const authUrl = process.env.AUTH_URL;
+  const host = new URL(`http://${(await headers()).get("host")}`).hostname;
+  if (authUrl && host !== "localhost" && host !== new URL(authUrl).hostname) redirect(`${new URL(authUrl).origin}/login`);
   await signIn("google", { redirectTo: "/" });
 }
 

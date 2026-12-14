@@ -26,6 +26,7 @@ pnpm dev                  # http://localhost:3140
 | `DATABASE_URL` | yes | PostgreSQL connection string |
 | `AUTH_SECRET` | yes | Session signing secret (`openssl rand -base64 32`) |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | no | Enables "Sign in with Google". Redirect URI: `<app-url>/api/auth/callback/google` |
+| `AUTH_URL` | server, with Google | The public https address of the app, no path. Google sign-in only works there; on the LAN IP the button sends people to it, and email/password keeps working on both. Leave unset in local dev |
 | `SFG_API_URL` | no | Source API for the sync. Defaults to `http://192.168.1.190:8090` |
 
 ## Users
@@ -38,6 +39,14 @@ USER_PASSWORD='...' node --env-file=.env scripts/create-user.mjs someone admin s
 ```
 
 The role is `admin` or `user`. Google sign-in works for the same email; Google never creates an account by itself.
+Leave `USER_PASSWORD` unset to create a Google-only login. Running it again for the same username updates the role,
+email or password.
+
+On the server, run it inside the container (the image ships the script; `DATABASE_URL` is already set there):
+
+```bash
+docker exec -e USER_PASSWORD='...' employee-master-dashboard node scripts/create-user.mjs someone user someone@example.com
+```
 
 ## Syncing employee data
 

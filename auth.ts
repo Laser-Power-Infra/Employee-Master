@@ -67,6 +67,9 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
     },
   },
   session: { strategy: "jwt" },
+  // AUTH_URL is https (Google needs the domain), but office users sign in on plain http://<LAN IP>:
+  // Secure cookies would be dropped there and the login would silently fail.
+  useSecureCookies: false,
   // Cookies ignore ports, so the default name collides with other Auth.js apps on this host.
   cookies: { sessionToken: { name: "employee-master.session-token" } },
   pages: { signIn: "/login", error: "/login" },

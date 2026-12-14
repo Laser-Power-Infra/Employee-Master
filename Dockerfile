@@ -47,6 +47,8 @@ COPY --from=stage2 --chown=node:node /app/.next/static ./.next/static
 RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client && rm -rf /var/lib/apt/lists/*
 COPY --from=stage2 --chown=node:node /app/scripts ./scripts
 COPY --from=stage2 --chown=node:node /app/db ./db
+# scripts/create-user.mjs imports bcryptjs, which the standalone build bundles instead of shipping.
+COPY --from=stage1 /app/node_modules/.pnpm/bcryptjs*/node_modules/bcryptjs ./node_modules/bcryptjs
 
 USER node
 

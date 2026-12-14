@@ -1,15 +1,15 @@
 services:
-  employee-master-dashboard:
+  employee-master:
     # build:
     #   context: .
     #   dockerfile: Dockerfile
-    image: ghcr.io/laser-power-infra/employee-master-dashboard:${APP_VERSION:-latest}
+    image: ghcr.io/laser-power-infra/employee-master:${APP_VERSION:-latest}
 
-    container_name: employee-master-dashboard
+    container_name: employee-master
     ports:
       - "3140:3140"
 
-    # Needs DATABASE_URL and AUTH_SECRET (plus AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET for Google sign-in)
+    # Needs DATABASE_URL and AUTH_SECRET (plus AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET / AUTH_URL for Google sign-in)
     env_file:
       - .env.production
 
